@@ -1,0 +1,30 @@
+name: Save editors
+
+# Keeps the README's list of save editors in step with save-editors.json, which each full release
+# of Keepsake updates.
+on:
+  push:
+    branches: [main]
+    paths:
+      - save-editors.json
+      - .github/scripts/save-editors.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/scripts/save-editors.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "Update the list of save editors" && git push)
